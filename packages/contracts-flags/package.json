@@ -1,6 +1,6 @@
 {
 	"name": "@henko-software/contracts-flags",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Catálogo de feature flags de Henko (copia la nav) y los schemas de sus valores y del panel.",
 	"license": "UNLICENSED",
 	"type": "module",

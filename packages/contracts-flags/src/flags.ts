@@ -67,7 +67,8 @@ export const FLAG_KEYS = [
 	'settings.paymentTerms',
 	'settings.chartOfAccounts',
 	'settings.articleGroups',
-	'contacts'
+	'contacts',
+	'pos'
 ] as const
 
 export const flagKeySchema = z.enum(FLAG_KEYS)
@@ -220,7 +221,11 @@ export const FLAG_CATALOG: Record<FlagKey, FlagDefinition> = {
 		'Agrupamientos',
 		'Grupos de artículos.'
 	),
-	contacts: section('Contactos', 'Agenda de contactos.')
+	contacts: section('Contactos', 'Agenda de contactos.'),
+	pos: section(
+		'Caja',
+		'La caja del local: mostrador, turnos y ventas sin internet.'
+	)
 }
 
 /** Valores propios guardados (una capa): la clave que falta hereda. */

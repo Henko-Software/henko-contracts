@@ -22,6 +22,7 @@ import {
 export * from './admin/index.js'
 export * from './network.js'
 export * from './people.js'
+export * from './pos.js'
 export * from './production.js'
 export * from './purchasing.js'
 export * from './reports.js'

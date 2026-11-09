@@ -61,7 +61,8 @@ export const REF_KINDS = [
 	'productionOrder',
 	'count',
 	'recall',
-	'return'
+	'return',
+	'posSale'
 ] as const
 export const refKindSchema = z.enum(REF_KINDS)
 

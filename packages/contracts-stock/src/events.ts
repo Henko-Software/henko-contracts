@@ -16,14 +16,16 @@ export const STOCK_EVENTS = {
 
 /**
  * Los eventos de otros módulos que mueven stock: recepción (suma), remito
- * (resta), devolución (vuelve a la planta o a no aptos) y sus anulaciones.
+ * (resta), devolución (vuelve a la planta o a no aptos), venta de la caja (resta) y sus anulaciones.
  */
 export const STOCK_INBOUND_EVENTS = [
 	'purchases.reception.recorded.v1',
 	'purchases.reception.voided.v1',
 	'sales.delivery_note.created.v1',
 	'sales.delivery_note.voided.v1',
-	'sales.return.created.v1'
+	'sales.return.created.v1',
+	'pos.sale.recorded.v1',
+	'pos.sale.voided.v1'
 ] as const
 
 /** `stock.movements.recorded.v1` — lo que movió una operación. */

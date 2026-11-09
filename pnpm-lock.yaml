@@ -71,6 +71,9 @@ importers:
       '@henko-software/contracts-people':
         specifier: workspace:^
         version: link:../contracts-people
+      '@henko-software/contracts-pos':
+        specifier: workspace:^
+        version: link:../contracts-pos
       '@henko-software/contracts-production':
         specifier: workspace:^
         version: link:../contracts-production
@@ -185,6 +188,12 @@ importers:
       '@henko-software/contracts-contacts':
         specifier: workspace:^
         version: link:../contracts-contacts
+      zod:
+        specifier: ^4.1.0
+        version: 4.6.7
+
+  packages/contracts-pos:
+    dependencies:
       zod:
         specifier: ^4.1.0
         version: 4.6.7

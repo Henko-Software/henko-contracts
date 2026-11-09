@@ -1,0 +1,33 @@
+{
+	"name": "@henko-software/contracts-pos",
+	"version": "0.1.0",
+	"description": "Contrato del módulo pos: la caja del local (dispositivos, turnos, ventas, movimientos de caja, comandos de sincronización, foto del local y CAEA para vender sin internet).",
+	"license": "UNLICENSED",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Henko-Software/henko-contracts.git",
+		"directory": "packages/contracts-pos"
+	},
+	"publishConfig": {
+		"registry": "https://npm.pkg.github.com"
+	},
+	"files": [
+		"dist"
+	],
+	"exports": {
+		".": {
+			"henko-source": "./src/index.ts",
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"typecheck": "tsc -p tsconfig.json"
+	},
+	"dependencies": {
+		"zod": "^4.1.0"
+	}
+}
