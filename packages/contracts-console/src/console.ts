@@ -71,6 +71,40 @@ export const screenshotSchema = z.object({
 })
 export type Screenshot = z.infer<typeof screenshotSchema>
 
+/** Qué tipo de parte de la pantalla señaló la persona. */
+export const FEEDBACK_PART_KINDS = [
+	'card',
+	'table',
+	'chart',
+	'figure',
+	'section',
+	'button',
+	'link',
+	'field',
+	'tab',
+	'nav',
+	'topBar',
+	'notice',
+	'dialog',
+	'pageHeader',
+	'screen'
+] as const
+export const feedbackPartKindSchema = z.enum(FEEDBACK_PART_KINDS)
+export type FeedbackPartKind = z.infer<typeof feedbackPartKindSchema>
+
+/**
+ * La parte de la pantalla de la que habla el reporte, elegida con la mira.
+ * Viaja su nombre (su título, sin las cifras que muestra), qué es y dónde
+ * está en la página; nunca los datos que tiene adentro.
+ */
+export const feedbackPartSchema = z.object({
+	name: z.string().max(80),
+	kind: feedbackPartKindSchema,
+	/** Camino CSS desde el body, para encontrar la misma parte. */
+	path: z.string().max(300)
+})
+export type FeedbackPart = z.infer<typeof feedbackPartSchema>
+
 /** Lo que el widget suma solo: nadie lo tiene que anotar a mano. */
 export const feedbackContextSchema = z.object({
 	path: z.string().max(500),
@@ -82,7 +116,11 @@ export const feedbackContextSchema = z.object({
 	/** Últimas trazas de la sesión, la más nueva primero. */
 	traceIds: z.array(traceIdSchema).max(20),
 	/** Últimos códigos de error que vio la persona, el más nuevo primero. */
-	errorRefs: z.array(errorRefSchema).max(20)
+	errorRefs: z.array(errorRefSchema).max(20),
+	/** El título de la pantalla, como lo ve la persona. */
+	screenTitle: z.string().max(120).optional(),
+	/** Lo que señaló en la pantalla, si señaló algo. */
+	part: feedbackPartSchema.optional()
 })
 export type FeedbackContext = z.infer<typeof feedbackContextSchema>
 

@@ -35,6 +35,27 @@ describe('contrato de la Console', () => {
 		).toBe(false)
 	})
 
+	it('lo señalado en la pantalla es opcional y tiene un tipo conocido', () => {
+		const pointed = {
+			...report,
+			context: {
+				...report.context,
+				screenTitle: 'Contactos',
+				part: { name: 'Datos fiscales', kind: 'card', path: 'main > div' }
+			}
+		}
+		expect(submitFeedbackSchema.parse(pointed)).toEqual(pointed)
+		expect(
+			submitFeedbackSchema.safeParse({
+				...pointed,
+				context: {
+					...pointed.context,
+					part: { ...pointed.context.part, kind: 'cifra' }
+				}
+			}).success
+		).toBe(false)
+	})
+
 	it('la captura tiene tope de tamaño y tiene que ser base64', () => {
 		const huge = 'A'.repeat(3 * 1024 * 1024)
 		expect(
