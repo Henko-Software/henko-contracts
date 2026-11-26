@@ -90,6 +90,20 @@ export const saleFiscalSchema = z.discriminatedUnion('mode', [
 ])
 export type SaleFiscal = z.infer<typeof saleFiscalSchema>
 
+/**
+ * Los puntos del cliente en la venta (henko-loyalty). Sin conexión alcanza
+ * con el teléfono: los puntos se acreditan al subir la venta. El canje
+ * (`redemptionId`) sólo se hace con conexión y baja el total en
+ * `discountCents` (con IVA), que a fiscal va prorrateado en los renglones.
+ */
+export const saleLoyaltySchema = z.object({
+	memberId: posIdSchema.nullable().default(null),
+	phone: z.string().trim().max(30).nullable().default(null),
+	redemptionId: posIdSchema.nullable().default(null),
+	discountCents: centsSchema.default(0)
+})
+export type SaleLoyalty = z.infer<typeof saleLoyaltySchema>
+
 export const saleRecordCommandSchema = z.object({
 	...baseCommand,
 	type: z.literal('sale.record'),
@@ -106,7 +120,9 @@ export const saleRecordCommandSchema = z.object({
 	}),
 	/** Con qué versión de la foto se cobró. */
 	snapshotVersion: z.string().max(64).nullable(),
-	fiscal: saleFiscalSchema
+	fiscal: saleFiscalSchema,
+	/** Socio y canje; `totalCents` ya tiene restado el descuento. */
+	loyalty: saleLoyaltySchema.nullable().default(null)
 })
 
 export const posCommandSchema = z.discriminatedUnion('type', [
