@@ -22,6 +22,7 @@ import {
 
 export * from './admin/index.js'
 export * from './auth.js'
+export * from './loyalty.js'
 export * from './network.js'
 export * from './people.js'
 export * from './pos.js'
@@ -208,7 +209,9 @@ export const BFF_ERRORS = [
 	/** El BFF no tiene `PEOPLE_URL`: Empleados no está configurado. */
 	'bff.people_unavailable',
 	/** El BFF no tiene `REPORTING_URL`: el estado de resultados no está configurado. */
-	'bff.reporting_unavailable'
+	'bff.reporting_unavailable',
+	/** El BFF no tiene `LOYALTY_URL`: Puntos no está configurado. */
+	'bff.loyalty_unavailable'
 ] as const
 export type BffErrorKey = (typeof BFF_ERRORS)[number]
 

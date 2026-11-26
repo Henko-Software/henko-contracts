@@ -33,6 +33,7 @@
 		"@henko-software/contracts-contacts": "workspace:^",
 		"@henko-software/contracts-flags": "workspace:^",
 		"@henko-software/contracts-identity": "workspace:^",
+		"@henko-software/contracts-loyalty": "workspace:^",
 		"@henko-software/contracts-network": "workspace:^",
 		"@henko-software/contracts-people": "workspace:^",
 		"@henko-software/contracts-pos": "workspace:^",
