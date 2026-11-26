@@ -68,7 +68,9 @@ export const FLAG_KEYS = [
 	'settings.chartOfAccounts',
 	'settings.articleGroups',
 	'contacts',
-	'pos'
+	'pos',
+	'reviews',
+	'reviews.clientes'
 ] as const
 
 export const flagKeySchema = z.enum(FLAG_KEYS)
@@ -225,6 +227,12 @@ export const FLAG_CATALOG: Record<FlagKey, FlagDefinition> = {
 	pos: section(
 		'Caja',
 		'La caja del local: mostrador, turnos y ventas sin internet.'
+	),
+	reviews: section('Opiniones', 'Lo que opinan de los locales.'),
+	'reviews.clientes': screen(
+		'reviews',
+		'De los clientes',
+		'Reviews de los clientes por el QR del ticket y del local.'
 	)
 }
 
