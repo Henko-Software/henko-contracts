@@ -159,7 +159,7 @@ export const revokedCountResultSchema = revokedCountSchema
 // ---------- Usuarios (admin y superadmin)
 
 /**
- * GET /api/users?q=&role=&status=&localId= — filtros acumulables (Y entre
+ * GET /api/users?q=&role=&status=&localId=&secondFactor= — filtros acumulables (Y entre
  * filtros, O dentro de uno; `a,b` o repetidos).
  */
 export const usersQuerySchema = listUsersQuerySchema

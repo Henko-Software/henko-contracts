@@ -113,3 +113,32 @@ describe('autenticación completa', () => {
 		)
 	})
 })
+
+describe('usuarios: dos pasos', () => {
+	it('el filtro de dos pasos acepta varios estados y corta uno desconocido', async () => {
+		const { listUsersQuerySchema } = await import('./index.js')
+		expect(
+			listUsersQuerySchema.parse({ secondFactor: 'missing,unused' })
+				.secondFactor
+		).toEqual(['missing', 'unused'])
+		expect(
+			listUsersQuerySchema.safeParse({ secondFactor: 'quizas' }).success
+		).toBe(false)
+	})
+
+	it('Mi cuenta sin contraseña lleva passwordChangedAt en null', async () => {
+		const { accountSecuritySchema } = await import('./index.js')
+		const security = {
+			createdAt: '2026-10-21T12:00:00.000Z',
+			hasPassword: false,
+			passwordChangedAt: null,
+			totpEnabled: false,
+			recoveryCodesLeft: 0,
+			google: { email: 'ana@example.com' },
+			passkeys: [],
+			secondFactorRequired: false,
+			googleAvailable: true
+		}
+		expect(accountSecuritySchema.parse(security)).toEqual(security)
+	})
+})

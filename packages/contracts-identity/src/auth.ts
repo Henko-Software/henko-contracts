@@ -275,7 +275,14 @@ export type Passkey = z.infer<typeof passkeySchema>
 
 /** GET /internal/me/security — cómo entra y qué tiene activo. */
 export const accountSecuritySchema = z.object({
+	/** El alta del usuario («Desde» en Mi cuenta). */
+	createdAt: z.iso.datetime(),
 	hasPassword: z.boolean(),
+	/**
+	 * El último cambio de contraseña (o cuándo la puso al activar la cuenta).
+	 * `null` si no tiene contraseña (entra con Google o con una llave).
+	 */
+	passwordChangedAt: z.iso.datetime().nullable(),
 	totpEnabled: z.boolean(),
 	recoveryCodesLeft: z.number().int().min(0),
 	google: z.object({ email: z.email() }).nullable(),
@@ -373,12 +380,21 @@ export const revokedCountSchema = z.object({ revoked: z.number().int() })
 
 // ---------- Usuarios (admin)
 
+/**
+ * Dos pasos de una persona: `active` los tiene (código o llave);
+ * `missing` su rol los pide y no los activó; `unused` no los usa (y su rol
+ * no los pide).
+ */
+export const secondFactorStateSchema = z.enum(['active', 'missing', 'unused'])
+export type SecondFactorState = z.infer<typeof secondFactorStateSchema>
+
 /** GET /internal/users — filtros acumulables (Y entre filtros, O dentro de uno). */
 export const listUsersQuerySchema = z.object({
 	q: z.string().trim().max(120).optional(),
 	role: listParam(roleSchema),
 	status: listParam(userStatusSchema),
-	localId: listParam(z.string().min(1).max(60))
+	localId: listParam(z.string().min(1).max(60)),
+	secondFactor: listParam(secondFactorStateSchema)
 })
 export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>
 
@@ -394,6 +410,7 @@ export const userSummarySchema = userSchema.extend({
 	lastLoginAt: z.iso.datetime().nullable(),
 	/** Tiene dos pasos (código o llave de acceso). */
 	secondFactor: z.boolean(),
+	secondFactorState: secondFactorStateSchema,
 	invitation: invitationStateSchema.nullable(),
 	/** Bloqueado por intentos fallidos hasta esta hora. */
 	lockedUntil: z.iso.datetime().nullable()
