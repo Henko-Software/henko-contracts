@@ -1,6 +1,6 @@
 {
 	"name": "@henko-software/contracts-console",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"description": "Contrato de la Henko Console: el feedback que llega de cada instancia y la API de la bandeja.",
 	"license": "UNLICENSED",
 	"type": "module",

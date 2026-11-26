@@ -17,14 +17,21 @@ import { z } from 'zod'
 
 // ---------- Catálogos
 
-export const FEEDBACK_KINDS = ['bug', 'confusing', 'missing', 'idea'] as const
+export const FEEDBACK_KINDS = [
+	'bug',
+	'confusing',
+	'missing',
+	'idea',
+	'question'
+] as const
 export const feedbackKindSchema = z.enum(FEEDBACK_KINDS)
 export type FeedbackKind = z.infer<typeof feedbackKindSchema>
 export const FEEDBACK_KIND_LABELS: Record<FeedbackKind, string> = {
 	bug: 'Algo falló',
 	confusing: 'No se entiende',
 	missing: 'Falta algo',
-	idea: 'Mejora'
+	idea: 'Mejora',
+	question: 'Pregunta'
 }
 
 export const FEEDBACK_URGENCIES = ['low', 'medium', 'high'] as const
@@ -222,7 +229,9 @@ export const reportSchema = reportSummarySchema
 		context: feedbackContextSchema,
 		/** El PR que lo arregla, si ya hay. */
 		prUrl: z.url().nullable(),
-		statusChangedAt: z.iso.datetime()
+		statusChangedAt: z.iso.datetime(),
+		/** La respuesta del equipo, la que ve la persona en «Mis reportes». */
+		reply: z.lazy(() => reportReplySchema).nullable()
 	})
 export type Report = z.infer<typeof reportSchema>
 
@@ -252,11 +261,17 @@ export const reportResponseSchema = z.object({ report: reportSchema })
 export const updateReportRequestSchema = z
 	.object({
 		status: reportStatusSchema.optional(),
-		prUrl: z.url().startsWith('https://github.com/').nullable().optional()
+		prUrl: z.url().startsWith('https://github.com/').nullable().optional(),
+		/** La respuesta para la persona (`null` la saca). */
+		reply: z.string().trim().min(1).max(2000).nullable().optional()
 	})
-	.refine(value => value.status !== undefined || value.prUrl !== undefined, {
-		message: 'Mandá el estado o el PR.'
-	})
+	.refine(
+		value =>
+			value.status !== undefined ||
+			value.prUrl !== undefined ||
+			value.reply !== undefined,
+		{ message: 'Mandá el estado, el PR o la respuesta.' }
+	)
 
 /**
  * POST /api/reports/:id/prompt — el pedido para Claude, armado con el
@@ -267,6 +282,55 @@ export const updateReportRequestSchema = z
 export const reportPromptResponseSchema = z.object({
 	prompt: z.string(),
 	repos: z.array(z.string())
+})
+
+// ---------- «Mis reportes» (BFF → Console, con el token de la persona)
+
+/**
+ * La respuesta del equipo a un reporte. De quien respondió va sólo el nombre
+ * de pila del equipo de Henko (nunca su mail).
+ */
+export const reportReplySchema = z.object({
+	text: z.string(),
+	at: z.iso.datetime(),
+	byName: z.string()
+})
+export type ReportReply = z.infer<typeof reportReplySchema>
+
+/**
+ * Un reporte como lo ve quien lo mandó: sin la captura ni la traza, con el
+ * estado y la respuesta. `unread`: cambió el estado o llegó una respuesta
+ * desde la última vez que la persona abrió «Mis reportes».
+ */
+export const myReportSchema = z.object({
+	id: z.uuid(),
+	kind: feedbackKindSchema,
+	urgency: feedbackUrgencySchema,
+	status: reportStatusSchema,
+	description: z.string(),
+	path: z.string(),
+	screenTitle: z.string().nullable(),
+	createdAt: z.iso.datetime(),
+	statusChangedAt: z.iso.datetime(),
+	reply: reportReplySchema.nullable(),
+	/** Lo último que cambió para la persona (estado o respuesta). */
+	updatedAt: z.iso.datetime(),
+	unread: z.boolean()
+})
+export type MyReport = z.infer<typeof myReportSchema>
+
+/**
+ * GET /internal/feedback/mine — los de la persona del token, en la
+ * instancia del emisor; más nuevos primero (hasta 100).
+ */
+export const myReportsResponseSchema = z.object({
+	reports: z.array(myReportSchema),
+	unreadCount: z.number().int().min(0)
+})
+
+/** POST /internal/feedback/mine/seen — marca vistos (todos, sin `ids`). 204. */
+export const markReportsSeenRequestSchema = z.object({
+	ids: z.array(z.uuid()).max(100).optional()
 })
 
 // ---------- Trazas
