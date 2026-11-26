@@ -71,7 +71,10 @@ export const FLAG_KEYS = [
 	'contacts',
 	'pos',
 	'reviews',
-	'reviews.clientes'
+	'reviews.clientes',
+	'puntos',
+	'puntos.clientes',
+	'puntos.equipo'
 ] as const
 
 export const flagKeySchema = z.enum(FLAG_KEYS)
@@ -239,6 +242,17 @@ export const FLAG_CATALOG: Record<FlagKey, FlagDefinition> = {
 		'reviews',
 		'De los clientes',
 		'Reviews de los clientes por el QR del ticket y del local.'
+	),
+	puntos: section('Puntos', 'Puntos de los clientes y del equipo.'),
+	'puntos.clientes': screen(
+		'puntos',
+		'Clientes',
+		'Socios, premios, reglas y números de los puntos de clientes.'
+	),
+	'puntos.equipo': screen(
+		'puntos',
+		'Equipo',
+		'Puntos de los empleados: reglas, otorgamientos, premios y ranking.'
 	)
 }
 
