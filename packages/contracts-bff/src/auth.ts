@@ -177,3 +177,6 @@ export const updateUserBodySchema = updateUserSchema
  * GET /api/users/:id/access — registro de accesos.
  */
 export const accessEventsResultSchema = accessEventsResponseSchema
+
+/** GET /api/locals — los locales de la instancia, para asignarlos a una persona. */
+export { listLocalsResponseSchema as localsResultSchema } from '@henko-software/contracts-identity'

@@ -463,3 +463,12 @@ export const accessEventsResponseSchema = z.object({
 export const userUpdatedEventSchema = z.object({
 	user: userSchema.omit({ email: true })
 })
+
+// ---------- Locales (para elegir los de una persona)
+
+/** GET /internal/locals — los locales de la instancia (admin y superadmin). */
+export const localSchema = z.object({ id: z.string().min(1), name: z.string() })
+export type Local = z.infer<typeof localSchema>
+export const listLocalsResponseSchema = z.object({
+	locals: z.array(localSchema)
+})

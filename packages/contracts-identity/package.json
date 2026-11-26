@@ -1,6 +1,6 @@
 {
 	"name": "@henko-software/contracts-identity",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"description": "Contrato interno del módulo identity: usuarios (ABM con invitaciones), roles, sesiones (con «ver como»), login en pasos (Google, dos pasos, llaves de acceso), recuperar contraseña, dispositivos, organización de la instancia y flags guardados.",
 	"license": "UNLICENSED",
 	"type": "module",
