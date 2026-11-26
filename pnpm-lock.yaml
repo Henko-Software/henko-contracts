@@ -12,8 +12,8 @@ importers:
         specifier: ^19.8.1
         version: 19.8.1(@types/node@22.20.5)(typescript@5.9.3)
       '@henko-software/agent-rules':
-        specifier: ^0.4.3
-        version: 0.4.3
+        specifier: ^0.4.6
+        version: 0.4.6
       '@henko-software/commitlint-config':
         specifier: ^0.1.0
         version: 0.1.0
@@ -594,8 +594,8 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@henko-software/agent-rules@0.4.3':
-    resolution: {integrity: sha512-YXADMRpjRgLJOZkJFgE3jz6+FIEl0SIxSMcmcORGVWxb3H7l7i7mmPBIcLlTC+r0rSfVWQd6y4LwKa3IYs9f+w==, tarball: https://npm.pkg.github.com/download/@henko-software/agent-rules/0.4.3/c85a1e2f964f76ceb3847c468b6ba59e78fb9564}
+  '@henko-software/agent-rules@0.4.6':
+    resolution: {integrity: sha512-zXORn02F8Dd4SF4N711JrYXrE1dNahQZwDP3fGvCnoEms8FbsS+p9qzBwkHQzmVKtx8Vv7sTbi/2c/ETuLbXpw==, tarball: https://npm.pkg.github.com/download/@henko-software/agent-rules/0.4.6/3b0b8a971b385d15d140848ac920d87c40798588}
 
   '@henko-software/commitlint-config@0.1.0':
     resolution: {integrity: sha512-+jXf3pYmBPrIQyjcM/z8Nh0N9Q0KN9UjRM2g+n28HTEtiwhwxEXYi/9nxiRCqJqzqTuy8544XwfeetNGqrh9+A==, tarball: https://npm.pkg.github.com/download/@henko-software/commitlint-config/0.1.0/6e701c6f2473c8ec8e65cd7e4ed4596c65342d92}
@@ -2639,7 +2639,7 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@henko-software/agent-rules@0.4.3': {}
+  '@henko-software/agent-rules@0.4.6': {}
 
   '@henko-software/commitlint-config@0.1.0':
     dependencies:
