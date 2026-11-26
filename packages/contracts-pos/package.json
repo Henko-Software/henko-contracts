@@ -1,6 +1,6 @@
 {
 	"name": "@henko-software/contracts-pos",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Contrato del módulo pos: la caja del local (dispositivos, turnos, ventas, movimientos de caja, comandos de sincronización, foto del local y CAEA para vender sin internet).",
 	"license": "UNLICENSED",
 	"type": "module",

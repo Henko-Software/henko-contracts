@@ -25,6 +25,8 @@ export const POS_ERRORS = [
 	/** No se pudo armar la foto del local (el catálogo no contestó). */
 	'pos.snapshot_unavailable',
 	/** No hay punto de venta CAEA libre o fiscal no contestó. */
-	'pos.point_of_sale_unavailable'
+	'pos.point_of_sale_unavailable',
+	/** El QR del ticket no tiene una firma válida para esa venta. */
+	'pos.review_ticket_invalid'
 ] as const
 export type PosErrorKey = (typeof POS_ERRORS)[number]

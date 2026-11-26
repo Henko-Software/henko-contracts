@@ -78,6 +78,12 @@ export const deviceSessionResponseSchema = z.object({
 	lastNumbers: z.array(lastVoucherNumberSchema),
 	/** Turno abierto en el servidor para esta caja, si lo hay. */
 	openShiftId: posIdSchema.nullable(),
-	serverAt: z.iso.datetime()
+	serverAt: z.iso.datetime(),
+	/**
+	 * Clave de opiniones de esta caja (base64url): firma el QR del ticket
+	 * (`<saleId>.<HMAC>`), también sin conexión. La deriva `pos` por caja;
+	 * no sirve para nada más. Ver `@henko-software/contracts-reviews`.
+	 */
+	reviewKey: z.string().min(32).max(100).optional()
 })
 export type DeviceSessionResponse = z.infer<typeof deviceSessionResponseSchema>
