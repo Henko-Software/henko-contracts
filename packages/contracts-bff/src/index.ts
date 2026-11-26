@@ -14,12 +14,14 @@ import {
 	deviceSchema,
 	organizationSchema,
 	registerDeviceRequestSchema,
+	secondFactorMethodSchema,
 	userSchema,
 	viewAsRequestSchema,
 	viewAsStateSchema
 } from '@henko-software/contracts-identity'
 
 export * from './admin/index.js'
+export * from './auth.js'
 export * from './network.js'
 export * from './people.js'
 export * from './pos.js'
@@ -82,12 +84,34 @@ export const meResponseSchema = z.object({
 	realUser: meSchema,
 	organization: organizationSchema,
 	flags: effectiveFlagsSchema,
-	viewAs: viewAsStateSchema.nullable()
+	viewAs: viewAsStateSchema.nullable(),
+	/**
+	 * El rol pide dos pasos y la persona no tiene ninguno: el front la lleva a
+	 * activarlos y el BFF sólo deja pasar `/api/me`, `/api/me/security`, lo de
+	 * dos pasos y llaves, y el cierre de sesión.
+	 */
+	secondFactorSetupRequired: z.boolean().default(false)
 })
 export type MeResponse = z.infer<typeof meResponseSchema>
 
-/** El login responde lo mismo que `/api/me`. */
-export const loginResponseSchema = meResponseSchema
+/**
+ * POST /api/auth/login — mail y contraseña. Si la persona tiene dos pasos,
+ * responde `{ status: 'second_factor', methods, expiresAt }` y deja el
+ * desafío en la cookie `henko_login_challenge`; si no, el `/me` con
+ * `status: 'authenticated'`. Lo mismo responden Google y el segundo paso.
+ */
+export const authenticatedResponseSchema = meResponseSchema.extend({
+	status: z.literal('authenticated')
+})
+export const loginResponseSchema = z.discriminatedUnion('status', [
+	authenticatedResponseSchema,
+	z.object({
+		status: z.literal('second_factor'),
+		methods: z.array(secondFactorMethodSchema).min(1),
+		expiresAt: z.iso.datetime()
+	})
+])
+export type LoginResponse = z.infer<typeof loginResponseSchema>
 
 /**
  * POST /api/me/view-as — un superadmin empieza (o cambia) a «ver como» un
@@ -118,9 +142,15 @@ export const setFlagBodySchema = setFlagRequestSchema
 
 /** POST /api/auth/logout — responde 204 y borra la cookie. */
 
-/** GET /api/users · POST /api/users (casa central) */
+/**
+ * GET /api/users (ver `usersQuerySchema` y `userSummariesResultSchema` en
+ * auth.ts) · POST /api/users (casa central): el alta manda la invitación por
+ * mail; desde la app no se pone la contraseña de otro.
+ */
 export const usersResponseSchema = z.object({ users: z.array(userSchema) })
-export const createUserBodySchema = createUserRequestSchema
+export const createUserBodySchema = createUserRequestSchema.omit({
+	password: true
+})
 export const createUserResultSchema = z.object({ user: userSchema })
 
 /** GET /api/devices · POST /api/devices · POST /api/devices/:id/revoke */
@@ -145,6 +175,12 @@ export const submitFeedbackResultSchema = ingestFeedbackResponseSchema
 export const BFF_ERRORS = [
 	'bff.too_many_attempts',
 	'bff.login_unavailable',
+	/** El segundo paso pendiente venció o no está (falta la cookie). */
+	'bff.login_challenge_missing',
+	/** La instancia no tiene Google configurado. */
+	'bff.google_unavailable',
+	/** Google no devolvió una cuenta válida (estado, código o mail sin verificar). */
+	'bff.google_failed',
 	'bff.feedback_unavailable',
 	'bff.unsupported_media_type',
 	'bff.payload_too_large',

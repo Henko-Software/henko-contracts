@@ -67,6 +67,7 @@ export const FLAG_KEYS = [
 	'settings.paymentTerms',
 	'settings.chartOfAccounts',
 	'settings.articleGroups',
+	'settings.users',
 	'contacts',
 	'pos',
 	'reviews',
@@ -222,6 +223,11 @@ export const FLAG_CATALOG: Record<FlagKey, FlagDefinition> = {
 		'settings',
 		'Agrupamientos',
 		'Grupos de artículos.'
+	),
+	'settings.users': screen(
+		'settings',
+		'Usuarios',
+		'Quién entra a Henko: invitaciones, roles, locales, dos pasos y sesiones.'
 	),
 	contacts: section('Contactos', 'Agenda de contactos.'),
 	pos: section(

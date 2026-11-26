@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { flagValuesSchema } from '@henko-software/contracts-flags'
 
+import { AUTH_ERRORS } from './authErrors.js'
 import { roleSchema } from './roles.js'
 
 /**
@@ -12,7 +13,12 @@ import { roleSchema } from './roles.js'
  * Los ids son UUIDv7 y las fechas, ISO en UTC.
  */
 
-export const userStatusSchema = z.enum(['active', 'disabled'])
+/**
+ * `invited`: dado de alta, todavía no activó su cuenta (no puede entrar);
+ * `active`: entra; `disabled`: dado de baja (no entra, no se borra).
+ */
+export const userStatusSchema = z.enum(['invited', 'active', 'disabled'])
+export type UserStatus = z.infer<typeof userStatusSchema>
 
 export const userSchema = z.object({
 	id: z.uuid(),
@@ -108,6 +114,12 @@ export type EffectiveAccess = z.infer<typeof effectiveAccessSchema>
  */
 const sessionContextShape = {
 	effective: effectiveAccessSchema,
+	/**
+	 * El rol de la persona pide dos pasos y todavía no tiene ninguno (ni
+	 * código ni llave de acceso): hasta que active uno, el BFF sólo deja
+	 * pasar `/api/me`, la seguridad de la cuenta y el cierre de sesión.
+	 */
+	secondFactorSetupRequired: z.boolean().default(false),
 	viewAs: viewAsStateSchema.nullable(),
 	organization: organizationSchema,
 	flags: flagValuesSchema
@@ -176,13 +188,17 @@ export const stopViewAsRequestSchema = resolveSessionRequestSchema
 /** GET /internal/users */
 export const listUsersResponseSchema = z.object({ users: z.array(userSchema) })
 
-/** POST /internal/users */
+/**
+ * POST /internal/users — alta. Sin `password` (lo normal), el usuario queda
+ * `invited` y le llega por mail la invitación para activar su cuenta (vence a
+ * los 7 días). Con `password` (scripts, datos de prueba), queda `active`.
+ */
 export const createUserRequestSchema = z.object({
 	email: z.email(),
 	name: z.string().trim().min(1).max(120),
 	role: roleSchema,
 	localIds: z.array(z.string().min(1)).default([]),
-	password: passwordSchema
+	password: passwordSchema.optional()
 })
 export type CreateUserRequest = z.input<typeof createUserRequestSchema>
 export const createUserResponseSchema = z.object({ user: userSchema })
@@ -261,7 +277,8 @@ export const IDENTITY_ERRORS = [
 	'identity.device_not_found',
 	'identity.view_as_forbidden',
 	'identity.view_as_invalid',
-	'identity.organization_not_configured'
+	'identity.organization_not_configured',
+	...AUTH_ERRORS
 ] as const
 export type IdentityErrorKey = (typeof IDENTITY_ERRORS)[number]
 

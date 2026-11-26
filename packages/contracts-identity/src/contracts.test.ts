@@ -73,3 +73,43 @@ describe('«ver como» y organización', () => {
 		).toBe(false)
 	})
 })
+
+describe('autenticación completa', () => {
+	it('el login responde la sesión o el segundo paso', async () => {
+		const { loginResultSchema } = await import('./index.js')
+		const challenge = {
+			status: 'second_factor',
+			challenge: 'x'.repeat(43),
+			methods: ['totp', 'passkey'],
+			expiresAt: '2026-11-26T12:05:00.000Z'
+		}
+		expect(loginResultSchema.parse(challenge)).toEqual(challenge)
+		expect(
+			loginResultSchema.safeParse({ ...challenge, methods: [] }).success
+		).toBe(false)
+	})
+
+	it('el alta sin contraseña es una invitación; los filtros aceptan listas', async () => {
+		const { createUserRequestSchema, listUsersQuerySchema } =
+			await import('./index.js')
+		expect(
+			createUserRequestSchema.parse({
+				email: 'a@b.com',
+				name: 'A',
+				role: 'cashier'
+			}).password
+		).toBeUndefined()
+		expect(
+			listUsersQuerySchema.parse({ role: 'admin,cashier', status: 'invited' })
+		).toMatchObject({ role: ['admin', 'cashier'], status: ['invited'] })
+		expect(listUsersQuerySchema.safeParse({ role: 'jefe' }).success).toBe(false)
+	})
+
+	it('desactivar dos pasos pide la contraseña o un código', async () => {
+		const { confirmIdentitySchema } = await import('./index.js')
+		expect(confirmIdentitySchema.safeParse({}).success).toBe(false)
+		expect(confirmIdentitySchema.safeParse({ code: '123456' }).success).toBe(
+			true
+		)
+	})
+})

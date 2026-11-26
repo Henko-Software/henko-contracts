@@ -149,6 +149,9 @@ importers:
 
   packages/contracts-identity:
     dependencies:
+      '@henko-software/contracts-common':
+        specifier: workspace:^
+        version: link:../contracts-common
       '@henko-software/contracts-flags':
         specifier: workspace:^
         version: link:../contracts-flags
