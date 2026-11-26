@@ -1,0 +1,34 @@
+{
+	"name": "@henko-software/contracts-loyalty",
+	"version": "0.1.0",
+	"description": "Contrato del módulo loyalty: puntos de clientes (socios por teléfono, suma por ventas de la caja, canje, vencimiento, consulta pública) y del equipo (reglas automáticas, otorgamiento manual, premios con aprobación, ranking).",
+	"license": "UNLICENSED",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Henko-Software/henko-contracts.git",
+		"directory": "packages/contracts-loyalty"
+	},
+	"publishConfig": {
+		"registry": "https://npm.pkg.github.com"
+	},
+	"files": [
+		"dist"
+	],
+	"exports": {
+		".": {
+			"henko-source": "./src/index.ts",
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"typecheck": "tsc -p tsconfig.json"
+	},
+	"dependencies": {
+		"@henko-software/contracts-common": "workspace:^",
+		"zod": "^4.1.0"
+	}
+}
