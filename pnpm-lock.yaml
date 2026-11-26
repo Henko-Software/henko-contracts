@@ -83,6 +83,9 @@ importers:
       '@henko-software/contracts-reporting':
         specifier: workspace:^
         version: link:../contracts-reporting
+      '@henko-software/contracts-reviews':
+        specifier: workspace:^
+        version: link:../contracts-reviews
       '@henko-software/contracts-sales':
         specifier: workspace:^
         version: link:../contracts-sales
