@@ -12,7 +12,11 @@ export const NETWORK_EVENTS = {
 	siteUpdated: 'network.site.updated.v1',
 	/** Pasó de estado. A «approved» es la señal para convertirlo en local. */
 	siteMoved: 'network.site.moved.v1',
-	storeChanged: 'network.store.changed.v1'
+	storeChanged: 'network.store.changed.v1',
+	/** Entró un aviso de alquiler que sirve (novedad en la bandeja). */
+	listingMatched: 'network.listing.matched.v1',
+	/** La ingesta de Ayres guardó venta nueva por local. */
+	storeSalesSynced: 'network.store_sales.synced.v1'
 } as const
 
 export const siteEventPayloadSchema = z.object({
@@ -33,4 +37,26 @@ export const storeChangedEventSchema = z.object({
 		customerId: refIdSchema,
 		status: z.enum(['active', 'deleted'])
 	})
+})
+
+export const listingMatchedEventSchema = z.object({
+	listing: z.object({
+		id: networkIdSchema,
+		address: z.string(),
+		rent: z.number().int().nullable(),
+		score: z.number().int().nullable()
+	}),
+	criteriaId: networkIdSchema.nullable(),
+	alertId: networkIdSchema
+})
+export type ListingMatchedEvent = z.infer<typeof listingMatchedEventSchema>
+
+export const storeSalesSyncedEventSchema = z.object({
+	months: z.array(
+		z.object({
+			storeId: networkIdSchema,
+			month: z.string(),
+			amount: z.number().int()
+		})
+	)
 })

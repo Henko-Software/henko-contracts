@@ -1,6 +1,6 @@
 {
 	"name": "@henko-software/contracts-network",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Contrato del módulo network: red de locales con su punto, evaluar una esquina (aperturas) y lugares guardados con su embudo.",
 	"license": "UNLICENSED",
 	"type": "module",

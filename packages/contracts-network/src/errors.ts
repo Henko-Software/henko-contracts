@@ -11,6 +11,20 @@ export const NETWORK_ERRORS = [
 	/** La dirección no la buscó nadie: no sabemos dónde queda. */
 	'network.address_not_found',
 	/** El geocodificador o el mapa no respondieron. */
-	'network.provider_unavailable'
+	'network.provider_unavailable',
+	'network.criteria_not_found',
+	'network.listing_not_found',
+	/** El aviso ya se guardó como lugar. */
+	'network.listing_has_site',
+	'network.alert_not_found',
+	/** La IA no está configurada o el modelo no respondió. */
+	'network.assistant_unavailable',
+	/** No se entendió el audio. */
+	'network.transcription_empty',
+	/** Esa sucursal de Ayres ya es de otro local. */
+	'network.ayres_branch_taken',
+	'network.ayres_branch_not_found',
+	/** Ayres no respondió. */
+	'network.ayres_unavailable'
 ] as const
 export type NetworkErrorKey = (typeof NETWORK_ERRORS)[number]

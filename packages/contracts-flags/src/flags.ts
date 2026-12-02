@@ -30,6 +30,9 @@ export const FLAG_KEYS = [
 	'openings',
 	'openings.evaluate',
 	'openings.places',
+	'openings.assistant',
+	'openings.listings',
+	'openings.ayres',
 	'products',
 	'products.articles',
 	'products.priceLists',
@@ -126,6 +129,21 @@ export const FLAG_CATALOG: Record<FlagKey, FlagDefinition> = {
 		'Si una esquina sirve para abrir.'
 	),
 	'openings.places': screen('openings', 'Lugares', 'Lugares guardados.'),
+	'openings.assistant': screen(
+		'openings',
+		'La IA',
+		'Preguntarle a la IA por una dirección, un barrio o un local.'
+	),
+	'openings.listings': screen(
+		'openings',
+		'Avisos de alquiler',
+		'Avisos de los portales juzgados contra qué locales buscamos.'
+	),
+	'openings.ayres': screen(
+		'openings',
+		'Ventas de Ayres',
+		'Qué sucursal de Ayres es cada local y su venta diaria.'
+	),
 	products: section('Productos', 'Catálogo, listas y bonificaciones.'),
 	'products.articles': screen('products', 'Artículos', 'El catálogo.'),
 	'products.priceLists': screen(
