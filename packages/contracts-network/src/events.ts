@@ -40,7 +40,8 @@ export type SiteEventPayload = z.infer<typeof siteEventPayloadSchema>
 export const storeChangedEventSchema = z.object({
 	store: z.object({
 		id: networkIdSchema,
-		customerId: refIdSchema,
+		/** Un local importado o por abrir puede no tener cliente todavía. */
+		customerId: refIdSchema.nullable(),
 		status: z.enum(['active', 'deleted'])
 	})
 })

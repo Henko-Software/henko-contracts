@@ -26,6 +26,7 @@ import {
 	searchCitiesQuerySchema,
 	searchCitiesResponseSchema,
 	setSiteInterestRequestSchema,
+	SITE_EVENT_ACTIONS,
 	siteCreateSchema,
 	siteFieldsSchema,
 	siteSchema,
@@ -79,7 +80,7 @@ export const bffSiteEventSchema = z.object({
 	id: z.string(),
 	at: z.iso.datetime(),
 	user: z.string(),
-	action: z.enum(['created', 'moved', 'updated', 'note']),
+	action: z.enum(SITE_EVENT_ACTIONS),
 	from: siteStatusSchema.nullable(),
 	to: siteStatusSchema.nullable(),
 	detail: z.string().nullable()

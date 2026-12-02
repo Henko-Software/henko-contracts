@@ -1,6 +1,6 @@
 {
 	"name": "@henko-software/contracts-network",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"description": "Contrato del módulo network: red de locales (ABM, cómo vende, traspasos, importar), evaluar una esquina con el análisis en vivo, lugares con su embudo, configuración de la instancia, zonas que se pisan, oportunidades, estudio de ciudad e informe de la red.",
 	"license": "UNLICENSED",
 	"type": "module",
