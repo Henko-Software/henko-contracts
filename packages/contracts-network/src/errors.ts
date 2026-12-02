@@ -25,6 +25,13 @@ export const NETWORK_ERRORS = [
 	'network.ayres_branch_taken',
 	'network.ayres_branch_not_found',
 	/** Ayres no respondió. */
-	'network.ayres_unavailable'
+	'network.ayres_unavailable',
+	/** El archivo a importar no se pudo leer (sin columnas, sin puntos, muy grande). */
+	'network.import_unreadable',
+	'network.transfer_not_found',
+	/** Ese traspaso ya se cerró, o el local ya tiene uno en curso. */
+	'network.transfer_conflict',
+	/** Ese lugar ya se convirtió en local. */
+	'network.site_converted'
 ] as const
 export type NetworkErrorKey = (typeof NETWORK_ERRORS)[number]

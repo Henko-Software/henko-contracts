@@ -63,7 +63,24 @@ export const POI_SUBTYPES = [
 	'supermarket',
 	'pharmacy',
 	'mall',
-	'square'
+	'square',
+	'tram',
+	'bus_station',
+	'college',
+	'cafe',
+	'fast_food',
+	'ice_cream',
+	'bakery',
+	'convenience',
+	'department_store',
+	'cinema',
+	'theatre',
+	'hotel',
+	'museum',
+	'pitch',
+	'stadium',
+	'park',
+	'other'
 ] as const
 export const poiSubtypeSchema = z.enum(POI_SUBTYPES)
 export type PoiSubtype = z.infer<typeof poiSubtypeSchema>
@@ -75,7 +92,15 @@ export const poiSchema = z.object({
 	/** Metros desde el punto. */
 	distance: z.number().min(0),
 	/** Hacia dónde, en grados desde el norte (90 = este). */
-	bearing: z.number().min(0).max(360)
+	bearing: z.number().min(0).max(360),
+	/** El nombre que tiene en el mapa, si lo tiene. */
+	name: z.string().nullable().default(null),
+	/** La marca conocida (`brands`), si es una: «mcdonalds». */
+	brand: z.string().nullable().default(null),
+	/** Dónde está, para el mapa (los viejos de la caché no lo traen). */
+	point: pointSchema.nullable().default(null),
+	/** La calle, cuando el mapa la trae. No se inventa. */
+	street: z.string().nullable().default(null)
 })
 export type Poi = z.infer<typeof poiSchema>
 
@@ -99,6 +124,169 @@ export const zoneRentSchema = z.object({
 	samples: z.number().int().positive()
 })
 
+export const CURRENCIES = ['ARS', 'USD'] as const
+export const currencySchema = z.enum(CURRENCIES)
+export type Currency = z.infer<typeof currencySchema>
+
+/**
+ * De dónde sale un dato de alquiler: lo que paga un local propio (`own`,
+ * un contrato firmado), un lugar que fue a ver el equipo (`watched`) o un
+ * aviso publicado (el portal). Lo firmado y lo que se pide hoy no se
+ * promedian juntos en `bySource`: la diferencia es lo que interesa.
+ */
+export const RENT_SOURCES = [
+	'own',
+	'watched',
+	'zonaprop',
+	'argenprop',
+	'mercadolibre',
+	'mail',
+	'other'
+] as const
+export const rentSourceSchema = z.enum(RENT_SOURCES)
+export type RentSource = z.infer<typeof rentSourceSchema>
+
+/** Hasta dónde hubo que ir para juntar datos: cerca, la localidad o la provincia. */
+export const RENT_REACHES = ['near', 'locality', 'province'] as const
+
+/**
+ * El alquiler de la zona con todo su apoyo (como el buscador): en la moneda
+ * que más datos tiene, la franja del 25 al 75 %, por metro cuando alcanza,
+ * abierto por fuente y con los datos en los que se apoya.
+ */
+export const zoneRentDetailSchema = z.object({
+	samples: z.number().int().positive(),
+	/** De esos, cuántos son locales propios abiertos. */
+	own: z.number().int().min(0),
+	currency: currencySchema,
+	typical: centsSchema,
+	from: centsSchema,
+	to: centsSchema,
+	perM2: centsSchema.nullable(),
+	reach: z.enum(RENT_REACHES),
+	/** En cuadras, cuando el alcance es `near`. */
+	blocks: z.number().int().nullable(),
+	/** Cuántos meses tiene el dato más viejo que se usó. */
+	oldestMonths: z.number().int().min(0).nullable(),
+	bySource: z.array(
+		z.object({
+			source: rentSourceSchema,
+			samples: z.number().int().positive(),
+			typical: centsSchema,
+			perM2: centsSchema.nullable()
+		})
+	),
+	support: z.array(
+		z.object({
+			id: z.string(),
+			kind: z.enum(['store', 'site']),
+			source: rentSourceSchema,
+			address: z.string().nullable(),
+			locality: z.string().nullable(),
+			monthly: centsSchema,
+			areaM2: z.number().nullable(),
+			distance: z.number().int().min(0).nullable()
+		})
+	)
+})
+export type ZoneRentDetail = z.infer<typeof zoneRentDetailSchema>
+
+/** Lo que dice el censo por radio alrededor del punto (8 cuadras). */
+export const censusSchema = z.object({
+	households: z.number().int().min(0),
+	dwellings: z.number().int().min(0),
+	/** Hogares con necesidades básicas insatisfechas, en %. */
+	nbiPct: z.number().min(0).max(100).nullable(),
+	densityHa: z.number().min(0),
+	/** Cuántos radios censales tocan el círculo. */
+	tracts: z.number().int().min(0),
+	/** Qué parte del círculo tiene radios censales, de 0 a 1. */
+	coverage: z.number().min(0).max(1)
+})
+export type Census = z.infer<typeof censusSchema>
+
+/**
+ * Las marcas conocidas que importan al mirar una esquina. Si compite o es
+ * un ancla (una marca grande que eligió esa esquina: señal de que pasa gente)
+ * lo decide la configuración de la instancia (`competition.brands`).
+ */
+export const BRAND_ROLES = ['competitor', 'anchor'] as const
+export const brandRoleSchema = z.enum(BRAND_ROLES)
+export type BrandRole = z.infer<typeof brandRoleSchema>
+
+export const BRAND_KINDS = [
+	'pizzeria',
+	'empanadas',
+	'fast_food',
+	'ice_cream',
+	'cafe',
+	'supermarket'
+] as const
+
+export const brandSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	role: brandRoleSchema,
+	kind: z.enum(BRAND_KINDS)
+})
+export type Brand = z.infer<typeof brandSchema>
+
+/** Una marca que apareció alrededor: cuántas y a cuánto la más cerca. */
+export const brandPresenceSchema = z.object({
+	brandId: z.string(),
+	name: z.string(),
+	role: brandRoleSchema,
+	count: z.number().int().positive(),
+	nearest: z.number().int().min(0)
+})
+export type BrandPresence = z.infer<typeof brandPresenceSchema>
+
+/**
+ * «Qué hay alrededor» contestado con sí o no, en el orden en que se pregunta
+ * de verdad (`lib/alrededor.ts` del buscador): competencia, marcas grandes y
+ * después lo que trae gente. Todo dentro de las 8 cuadras, sin los propios.
+ */
+export const AROUND_KEYS = [
+	'competition',
+	'anchors',
+	'transit',
+	'schools',
+	'health',
+	'sports',
+	'food',
+	'shops'
+] as const
+export const aroundRowSchema = z.object({
+	key: z.enum(AROUND_KEYS),
+	count: z.number().int().min(0),
+	/** Bueno, malo o flojo para el local (la competencia es al revés). */
+	signal: z.enum(['good', 'bad', 'weak']),
+	nearest: z
+		.object({
+			poiId: z.string(),
+			name: z.string().nullable(),
+			brand: z.string().nullable(),
+			distance: z.number().int().min(0)
+		})
+		.nullable(),
+	/** Los lugares, del más cerca al más lejos. */
+	poiIds: z.array(z.string())
+})
+export type AroundRow = z.infer<typeof aroundRowSchema>
+
+/**
+ * Las capas de «qué hay alrededor» (`lib/evaluador-pasos.ts`): una consulta
+ * al mapa por capa, así se ve en qué parte va.
+ */
+export const SURROUNDING_LAYERS = [
+	'competition',
+	'transit',
+	'education',
+	'leisure'
+] as const
+export const surroundingLayerSchema = z.enum(SURROUNDING_LAYERS)
+export type SurroundingLayer = z.infer<typeof surroundingLayerSchema>
+
 /** El entorno de un punto. No dice si el lugar sirve: eso lo dicen las reglas. */
 export const surroundingsSchema = z.object({
 	address: addressSchema,
@@ -113,6 +301,24 @@ export const surroundingsSchema = z.object({
 	rent: zoneRentSchema.nullable()
 })
 export type Surroundings = z.infer<typeof surroundingsSchema>
+
+/**
+ * Un local de la red parecido a este punto (gente, densidad, pobreza y
+ * locales propios cerca). Ilustran la franja: no la definen.
+ */
+export const comparableSchema = z.object({
+	storeId: z.string(),
+	customerId: z.string().nullable(),
+	name: z.string(),
+	address: z.string(),
+	/** Lo que vendió su último mes (centavos). */
+	monthly: z.number().int().min(0),
+	population: z.number().int().min(0),
+	distance: z.number().int().min(0),
+	/** Qué tan parecido es, de 0 a 100. */
+	similarity: z.number().int().min(0).max(100)
+})
+export type Comparable = z.infer<typeof comparableSchema>
 
 /** Lo que factura por mes un local de la red (venta al público, centavos). */
 export const storeSalesSchema = z.object({
@@ -180,7 +386,11 @@ export const salesBandSchema = z.object({
 	high: centsSchema,
 	scope: z.enum(BAND_SCOPES),
 	stores: z.number().int().min(0),
-	examples: z.array(storeSalesSchema)
+	examples: z.array(storeSalesSchema),
+	/** Los más parecidos por censo, con su venta (sólo donde hay censo). */
+	comparables: z.array(comparableSchema).default([]),
+	/** En qué percentil de toda la red cae la mediana del ámbito. */
+	percentile: z.number().int().min(0).max(100).nullable().default(null)
 })
 export type SalesBand = z.infer<typeof salesBandSchema>
 
@@ -219,7 +429,17 @@ export const evaluationSchema = surroundingsSchema.extend({
 		.object({ pct: z.number(), level: z.enum(RENT_LEVELS) })
 		.nullable(),
 	advice: adviceSchema,
-	evaluatedAt: z.iso.datetime()
+	evaluatedAt: z.iso.datetime(),
+	/** El censo por radio, donde lo hay. */
+	census: censusSchema.nullable().default(null),
+	/** «Qué hay alrededor», fila por fila. */
+	around: z.array(aroundRowSchema).default([]),
+	/** Las marcas conocidas que aparecieron, de la más cerca a la más lejos. */
+	brands: z.array(brandPresenceSchema).default([]),
+	/** El alquiler de la zona con su apoyo (ARS o USD). */
+	rentDetail: zoneRentDetailSchema.nullable().default(null),
+	/** Las capas del mapa que no llegaron (la ficha queda incompleta). */
+	missingLayers: z.array(z.enum(SURROUNDING_LAYERS)).default([])
 })
 export type Evaluation = z.infer<typeof evaluationSchema>
 
@@ -260,4 +480,87 @@ export const evaluationResponseSchema = z.object({
 	evaluation: evaluationSchema,
 	/** De dónde salió la venta de la franja. */
 	bandSource: z.enum(BAND_SOURCES).nullable()
+})
+
+/**
+ * Los pasos del análisis, en el orden en que terminan de verdad (del más
+ * rápido al más lento, como el buscador): la gente, los locales propios, su
+ * venta y los comparables salen enseguida; «qué hay alrededor» es el largo.
+ */
+export const ANALYSIS_STEPS = [
+	'population',
+	'stores',
+	'sales',
+	'comparables',
+	'surroundings',
+	'score'
+] as const
+export const analysisStepSchema = z.enum(ANALYSIS_STEPS)
+export type AnalysisStep = z.infer<typeof analysisStepSchema>
+
+export const LAYER_STATUSES = ['searching', 'done', 'failed'] as const
+
+/**
+ * Un aviso del análisis en vivo. `POST /internal/evaluations/stream` manda
+ * uno por línea (NDJSON); el BFF los pasa como eventos SSE con el mismo
+ * `type` de nombre. El último es `result` o `error`.
+ */
+export const analysisEventSchema = z.discriminatedUnion('type', [
+	z.object({
+		type: z.literal('started'),
+		address: addressSchema,
+		/** Ya estaba en la caché: los pasos llegan todos juntos. */
+		cached: z.boolean()
+	}),
+	z.object({ type: z.literal('step'), step: analysisStepSchema }),
+	z.object({
+		type: z.literal('layer'),
+		layer: surroundingLayerSchema,
+		status: z.enum(LAYER_STATUSES),
+		/** Lo que trajo la capa (sólo con `done`), para ir pintándolo. */
+		pois: z.array(poiSchema).default([])
+	}),
+	z.object({
+		type: z.literal('result'),
+		evaluation: evaluationSchema,
+		bandSource: z.enum(BAND_SOURCES).nullable()
+	}),
+	z.object({
+		type: z.literal('error'),
+		error: z.object({
+			key: z.string(),
+			message: z.string(),
+			status: z.number().int()
+		})
+	})
+])
+export type AnalysisEvent = z.infer<typeof analysisEventSchema>
+
+/** GET /internal/addresses/reverse?lat=&lon= : el punto tocado en el mapa. */
+export const reverseAddressQuerySchema = z.object({
+	lat: z.coerce.number().min(-90).max(90),
+	lon: z.coerce.number().min(-180).max(180)
+})
+export const addressResponseSchema = z.object({ address: addressSchema })
+
+/** Una ciudad para estudiarla (Georef localidades). */
+export const citySchema = z.object({
+	name: z.string(),
+	province: z.string(),
+	department: z.string().nullable(),
+	point: pointSchema
+})
+export type City = z.infer<typeof citySchema>
+
+/** GET /internal/cities?q= */
+export const searchCitiesQuerySchema = z.object({
+	q: z.string().trim().min(3).max(80)
+})
+export const searchCitiesResponseSchema = z.object({
+	cities: z.array(citySchema)
+})
+
+/** GET /internal/brands : el catálogo, con el rol que le da la configuración. */
+export const listBrandsResponseSchema = z.object({
+	brands: z.array(brandSchema)
 })

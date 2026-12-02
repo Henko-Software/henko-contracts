@@ -16,7 +16,13 @@ export const NETWORK_EVENTS = {
 	/** Entró un aviso de alquiler que sirve (novedad en la bandeja). */
 	listingMatched: 'network.listing.matched.v1',
 	/** La ingesta de Ayres guardó venta nueva por local. */
-	storeSalesSynced: 'network.store_sales.synced.v1'
+	storeSalesSynced: 'network.store_sales.synced.v1',
+	/** Un lugar pasó a ser un local de la red. */
+	siteConverted: 'network.site.converted.v1',
+	/** Empezó, se concretó o se cayó el traspaso de un local. */
+	storeTransferred: 'network.store.transferred.v1',
+	/** Cambió la configuración de Aperturas (competencia, pesos, radios). */
+	configChanged: 'network.config.changed.v1'
 } as const
 
 export const siteEventPayloadSchema = z.object({
@@ -59,4 +65,20 @@ export const storeSalesSyncedEventSchema = z.object({
 			amount: z.number().int()
 		})
 	)
+})
+
+export const siteConvertedEventSchema = z.object({
+	siteId: networkIdSchema,
+	storeId: networkIdSchema
+})
+
+export const storeTransferredEventSchema = z.object({
+	storeId: networkIdSchema,
+	transferId: networkIdSchema,
+	status: z.enum(['inProgress', 'done', 'cancelled']),
+	toCustomerId: z.string().nullable()
+})
+
+export const configChangedEventSchema = z.object({
+	changed: z.array(z.enum(['chainName', 'competition', 'weights', 'overlap']))
 })

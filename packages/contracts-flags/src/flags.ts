@@ -33,6 +33,11 @@ export const FLAG_KEYS = [
 	'openings.assistant',
 	'openings.listings',
 	'openings.ayres',
+	'openings.network',
+	'openings.zones',
+	'openings.opportunities',
+	'openings.report',
+	'openings.settings',
 	'products',
 	'products.articles',
 	'products.priceLists',
@@ -143,6 +148,31 @@ export const FLAG_CATALOG: Record<FlagKey, FlagDefinition> = {
 		'openings',
 		'Ventas de Ayres',
 		'Qué sucursal de Ayres es cada local y su venta diaria.'
+	),
+	'openings.network': screen(
+		'openings',
+		'Red de locales',
+		'Los locales de la red, cómo vende cada uno, traspasos e importar.'
+	),
+	'openings.zones': screen(
+		'openings',
+		'Dónde se pisan',
+		'Zonas donde los locales se sacan clientes entre sí.'
+	),
+	'openings.opportunities': screen(
+		'openings',
+		'Dónde falta',
+		'Zonas sin local y el estudio de una ciudad.'
+	),
+	'openings.report': screen(
+		'openings',
+		'Informe de la red',
+		'Cobertura, zonas sin cubrir y venta mes a mes.'
+	),
+	'openings.settings': screen(
+		'openings',
+		'Configuración de Aperturas',
+		'Qué es la competencia, pesos del puntaje y radios.'
 	),
 	products: section('Productos', 'Catálogo, listas y bonificaciones.'),
 	'products.articles': screen('products', 'Artículos', 'El catálogo.'),
